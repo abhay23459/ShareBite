@@ -1,5 +1,6 @@
 {
   "scripts": {
+    "dev": "npm --prefix FoodBridge run dev --",
     "deploy": "npm --prefix FoodBridge run deploy"
   },
   "devDependencies": {
