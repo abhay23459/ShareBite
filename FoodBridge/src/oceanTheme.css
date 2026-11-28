@@ -1,0 +1,335 @@
+:root {
+  --ocean-ink: #1b2921;
+  --ocean-deep: #1d5138;
+  --ocean-primary: #2d7a50;
+  --ocean-bright: #527a2a;
+  --ocean-muted: #617468;
+  --ocean-mist: #edf4e5;
+  --ocean-line: #d9e5d3;
+  --ocean-paper: #f8faf5;
+  --ocean-white: #ffffff;
+  background: var(--ocean-paper);
+  color: var(--ocean-ink);
+  color-scheme: light;
+}
+
+body,
+.app-shell {
+  background: var(--ocean-paper);
+  color: var(--ocean-ink);
+}
+
+.site-header {
+  border-color: var(--ocean-line);
+}
+
+.brand {
+  color: var(--ocean-ink);
+}
+
+.brand-mark {
+  background: var(--ocean-mist);
+}
+
+.brand-mark svg {
+  stroke: var(--ocean-primary);
+}
+
+.brand-accent {
+  color: var(--ocean-bright);
+}
+
+.main-nav a {
+  color: var(--ocean-muted);
+}
+
+.main-nav a:hover,
+.main-nav .nav-active {
+  color: var(--ocean-deep);
+}
+
+.main-nav .nav-active::after {
+  background: var(--ocean-bright);
+}
+
+.account-email {
+  color: var(--ocean-muted);
+}
+
+.button-outline {
+  border-color: var(--ocean-line);
+  background: var(--ocean-white);
+  color: var(--ocean-deep);
+}
+
+.button-outline:hover {
+  border-color: #b6cfae;
+  background: var(--ocean-mist);
+}
+
+.button-primary {
+  background: var(--ocean-primary);
+  box-shadow: 0 5px 12px #2d7a5026;
+}
+
+.button-primary:hover {
+  background: var(--ocean-deep);
+}
+
+.button-text {
+  color: var(--ocean-deep);
+}
+
+.button-text:hover {
+  background: var(--ocean-mist);
+}
+
+.hero h1 {
+  color: var(--ocean-ink);
+}
+
+.hero h1 span,
+.section-heading h2 span,
+.how-intro h2 span {
+  color: var(--ocean-bright);
+}
+
+.eyebrow {
+  color: #687d6b;
+}
+
+.eyebrow-dot,
+.time-dot {
+  background: #d5e879;
+}
+
+.neighbor-note strong {
+  color: var(--ocean-ink);
+}
+
+.impact-strip {
+  border-color: var(--ocean-line);
+}
+
+.impact-strip > div {
+  border-color: var(--ocean-line);
+}
+
+.impact-strip strong {
+  color: var(--ocean-deep);
+}
+
+.impact-strip strong span,
+.impact-strip > p span {
+  color: var(--ocean-bright);
+}
+
+.section-heading h2,
+.how-intro h2 {
+  color: var(--ocean-ink);
+}
+
+.section-heading p,
+.how-intro > p,
+.steps p {
+  color: #65796b;
+}
+
+.location-pill {
+  border-color: var(--ocean-line);
+  background: var(--ocean-white);
+  color: var(--ocean-muted);
+}
+
+.location-pill svg,
+.card-meta svg {
+  stroke: var(--ocean-primary);
+}
+
+.category-tab {
+  color: #718276;
+}
+
+.category-tab:hover {
+  color: var(--ocean-deep);
+}
+
+.category-tab.selected {
+  border-color: #d0e0c8;
+  background: var(--ocean-mist);
+  color: var(--ocean-deep);
+}
+
+.search-box {
+  border-color: var(--ocean-line);
+  background: var(--ocean-white);
+}
+
+.search-box svg {
+  stroke: var(--ocean-muted);
+}
+
+.search-box input {
+  color: var(--ocean-ink);
+}
+
+.search-box kbd {
+  border-color: var(--ocean-line);
+  color: var(--ocean-muted);
+}
+
+.food-card {
+  border-color: var(--ocean-line);
+  background: var(--ocean-white);
+}
+
+.category-badge,
+.favorite-button {
+  border-color: #ffffffcc;
+  color: var(--ocean-deep);
+}
+
+.favorite-button:hover {
+  color: var(--ocean-bright);
+}
+
+.card-business,
+.card-meta,
+.pickup-time {
+  color: #6b7e70;
+}
+
+.card-content h3,
+.steps h3,
+.empty-state h3 {
+  color: var(--ocean-ink);
+}
+
+.card-footer {
+  border-color: #e6eee2;
+}
+
+.reserve-button {
+  background: var(--ocean-mist);
+  color: var(--ocean-deep);
+}
+
+.reserve-button:hover:not(:disabled) {
+  background: #ddebd5;
+}
+
+.reserve-button:disabled {
+  background: #eef0eb;
+  color: #778178;
+}
+
+.empty-state {
+  border-color: #d4e4cd;
+}
+
+.empty-state p,
+.listing-footnote {
+  color: #718072;
+}
+
+.step-icon {
+  background: var(--ocean-mist);
+  color: var(--ocean-primary);
+}
+
+.steps article:nth-child(2) .step-icon {
+  background: #eaf2e5;
+  color: var(--ocean-bright);
+}
+
+.how-section {
+  border-color: var(--ocean-line);
+}
+
+.share-banner {
+  background: var(--ocean-deep);
+}
+
+.share-banner .eyebrow {
+  color: #dce9d5;
+}
+
+.share-banner p {
+  color: #e2ece0;
+}
+
+.button-light {
+  background: var(--ocean-white);
+  color: var(--ocean-deep);
+}
+
+.button-light:hover {
+  background: var(--ocean-mist);
+}
+
+.site-footer {
+  color: #718991;
+}
+
+.toast {
+  border-color: var(--ocean-line);
+  background: var(--ocean-white);
+  color: var(--ocean-ink);
+}
+
+.toast-check {
+  background: var(--ocean-mist);
+  color: var(--ocean-primary);
+}
+
+.donation-modal {
+  border-color: var(--ocean-line);
+  background: var(--ocean-white);
+}
+
+.donation-modal h2 {
+  color: var(--ocean-ink);
+}
+
+.donation-modal label {
+  color: var(--ocean-deep);
+}
+
+.donation-modal input,
+.donation-modal select {
+  border-color: var(--ocean-line);
+  background: var(--ocean-white);
+  color: var(--ocean-ink);
+}
+
+.donation-modal input:focus,
+.donation-modal select:focus {
+  border-color: var(--ocean-bright);
+  box-shadow: 0 0 0 3px #2d7a501f;
+}
+
+.modal-close {
+  border-color: var(--ocean-line);
+  color: var(--ocean-muted);
+}
+
+.auth-links button {
+  color: var(--ocean-primary);
+}
+
+.session-error,
+.listing-error {
+  border-color: #e8c5b6;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline-color: var(--ocean-bright);
+}
+
+::selection {
+  background: #e0edcf;
+  color: var(--ocean-ink);
+}

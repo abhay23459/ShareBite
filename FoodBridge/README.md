@@ -1,0 +1,60 @@
+# ShareBite
+
+ShareBite helps neighbors discover surplus food, reserve a meal, and share
+available portions with their community. The responsive interface uses an
+ocean-blue and teal palette.
+
+## Set up Supabase
+
+1. Create a Supabase project and enable email/password authentication.
+2. Run [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor.
+   It creates the listings and reservations tables, row-level security
+   policies, and the atomic reservation function.
+3. Copy `.env.example` to `.env.local` and add your project's URL and public
+   anon/publishable key:
+
+   ```env
+   VITE_SUPABASE_URL=https://your-project.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-public-anon-key
+   ```
+
+   Never put a Supabase `service_role` key in a `VITE_` variable or in browser
+   code.
+4. In Supabase Authentication URL settings, set the local site URL to
+   `http://localhost:5173` and allow `http://localhost:5173/reset-password`
+   plus your production reset-password URL as redirects.
+5. Install and start the app:
+
+   ```sh
+   npm install
+   npm run dev
+   ```
+
+Restart Vite after changing `.env.local`. Without Supabase configuration, the
+app shows sample listings, but account creation, reservations, and publishing
+are unavailable; it does not simulate or store passwords locally.
+
+## Features
+
+- Email/password sign-up, sign-in, sign-out, email confirmation, and password
+  recovery.
+- Dedicated `/signup`, `/login`, `/forgot-password`, and `/reset-password`
+  pages.
+- Public food discovery with search and category filters.
+- Authenticated food listings persisted in Supabase.
+- Authenticated reservations handled by a database function that prevents
+  double-claiming and claiming your own listing.
+- Row-level security for listing creation, deletion, and reservation records.
+- Responsive layouts for mobile and desktop.
+
+Use a configured email provider for production confirmation and recovery
+emails. Demo photos and the web font are loaded from external services and
+require an internet connection. Configure your hosting provider to serve
+`index.html` for the application routes.
+
+## Checks
+
+```sh
+npm run lint
+npm run build
+```
