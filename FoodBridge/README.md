@@ -21,8 +21,8 @@ ocean-blue and teal palette.
    Never put a Supabase `service_role` key in a `VITE_` variable or in browser
    code.
 4. In Supabase Authentication URL settings, set the local site URL to
-   `http://localhost:5173` and allow `http://localhost:5173/reset-password`
-   plus your production reset-password URL as redirects.
+   `http://localhost:5173` and allow `http://localhost:5173/#/reset-password`
+   plus `https://abhay23459.github.io/ShareBite/#/reset-password` as redirects.
 5. Install and start the app:
 
    ```sh
