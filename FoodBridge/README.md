@@ -21,8 +21,8 @@ ocean-blue and teal palette.
    Never put a Supabase `service_role` key in a `VITE_` variable or in browser
    code.
 4. In Supabase Authentication URL settings, set the local site URL to
-   `http://localhost:5173` and allow `http://localhost:5173/#/reset-password`
-   plus `https://abhay23459.github.io/ShareBite/#/reset-password` as redirects.
+   `http://localhost:5173/` and allow `http://localhost:5173/` plus
+   `https://abhay23459.github.io/ShareBite/` as redirects.
 5. Install and start the app:
 
    ```sh
@@ -33,6 +33,11 @@ ocean-blue and teal palette.
 Restart Vite after changing `.env.local`. Without Supabase configuration, the
 app shows sample listings, but account creation, reservations, and publishing
 are unavailable; it does not simulate or store passwords locally.
+
+For GitHub Pages, configure `FoodBridge/.env.local` with the production
+Supabase URL and public anon/publishable key before running `npm run deploy`
+from the repository root. Vite embeds these values at build time, so changing
+them requires rebuilding and redeploying. Do not use the `service_role` key.
 
 ## Features
 

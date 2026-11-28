@@ -70,7 +70,7 @@ export default function AuthForm({ mode, next, onSuccess }) {
         onSuccess('You’re signed in. Welcome back!')
       } else if (mode === 'forgot-password') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/reset-password`,
+          redirectTo: `${window.location.origin}${window.location.pathname}`,
         })
         if (error) throw error
         setStatusMessage('If an account exists for this email, a reset link is on its way.')
