@@ -6,6 +6,9 @@ import { AuthProvider } from './auth/AuthProvider.jsx'
 import AuthPage from './auth/AuthPage.jsx'
 import RecoveryRedirect from './auth/RecoveryRedirect.jsx'
 import App from './App.jsx'
+import Dashboard from './Dashboard.jsx'
+import NgoVerification from './NgoVerification.jsx'
+import NgoReviewDashboard from './NgoReviewDashboard.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -14,6 +17,9 @@ createRoot(document.getElementById('root')).render(
         <RecoveryRedirect />
         <Routes>
           <Route path="/" element={<App />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/verify-organization" element={<NgoVerification />} />
+          <Route path="/admin/ngo-verifications" element={<NgoReviewDashboard />} />
           <Route path="/login" element={<AuthPage mode="sign-in" />} />
           <Route path="/signup" element={<AuthPage mode="sign-up" />} />
           <Route path="/forgot-password" element={<AuthPage mode="forgot-password" />} />

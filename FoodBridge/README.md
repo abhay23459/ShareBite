@@ -47,10 +47,40 @@ them requires rebuilding and redeploying. Do not use the `service_role` key.
   pages.
 - Public food discovery with search and category filters.
 - Authenticated food listings persisted in Supabase.
-- Authenticated reservations handled by a database function that prevents
-  double-claiming and claiming your own listing.
+- Authenticated pickup requests held for the food sharer to accept or reject;
+  rejected requests release the listing for another receiver.
+- Database functions prevent double-claiming and claiming your own listing.
+- Private NGO registration-document submissions with manual review and an
+  owner-dashboard verification indicator.
 - Row-level security for listing creation, deletion, and reservation records.
 - Responsive layouts for mobile and desktop.
+
+### Reviewing NGO submissions
+
+The NGO verification migration creates a private Storage bucket and a
+`public.ngo_verifications` table. To authorize an in-app reviewer, set that
+reviewer’s Supabase Auth **app metadata** to `{"role":"admin"}`; do not use
+user-editable metadata. Opening the reviewer queue refreshes the session JWT
+or the reviewer can use its **Refresh reviewer access** action to apply the
+role. Admin status grants access to submitted records and documents. The
+reviewer queue is available at `/admin/ngo-verifications`.
+
+Reviewers can inspect and decide submissions from the in-app queue. For
+administrative checks, the Supabase SQL Editor can inspect pending submissions:
+
+```sql
+select id, organization_name, country, registration_type, registration_number,
+       issuing_authority, document_path, submitted_at
+from public.ngo_verifications
+where status = 'pending'
+order by submitted_at;
+```
+
+The queue creates a 60-second signed link to each document. Approve only after
+reviewing the evidence; otherwise reject the submission. A verified label
+means the supplied documents were reviewed; it is not a government
+endorsement or a guarantee of current legal standing. Registration documents
+should be handled as sensitive data.
 
 Use a configured email provider for production confirmation and recovery
 emails. Demo photos and the web font are loaded from external services and

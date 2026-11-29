@@ -102,7 +102,8 @@ function mapFoodListing(row) {
     contactEmail: row.contact_email,
     image: listingImages[row.category] ?? listingImages['Ready meals'],
     imageAlt: `${row.category} food available to share`,
-    reserved: row.status === 'reserved',
+    reservationStatus: row.status,
+    reserved: row.status !== 'available',
   }
 }
 
@@ -146,6 +147,8 @@ function App() {
   const [category, setCategory] = useState('All food')
   const [query, setQuery] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
+  const [reservationTarget, setReservationTarget] = useState(null)
+  const [reservationBusy, setReservationBusy] = useState(false)
   const [notice, setNotice] = useState(location.state?.authNotice ?? '')
 
   async function refreshListings() {
@@ -241,7 +244,7 @@ function App() {
     }
   }
 
-  async function reserveFood(id) {
+  function reserveFood(id) {
     const listing = listings.find((item) => item.id === id)
     if (!listing || listing.reserved) return
     if (!isConfigured || !supabase) {
@@ -254,31 +257,63 @@ function App() {
       return
     }
 
+    setReservationTarget(listing)
+  }
+
+  function closeReservationModal() {
+    if (!reservationBusy) setReservationTarget(null)
+  }
+
+  async function confirmReservation(event) {
+    event.preventDefault()
+    if (!supabase || !user || !reservationTarget) return
+    const formData = new FormData(event.currentTarget)
+    const field = (name) => String(formData.get(name) ?? '').trim()
+    const receiverName = field('receiverName')
+    const receiverPhone = field('receiverPhone')
+    const receiverEmail = field('receiverEmail')
+
+    if (
+      !receiverName ||
+      receiverName.length > 80 ||
+      !/^[+\d][\d\s()-]{6,19}$/.test(receiverPhone)
+    ) {
+      setNotice('Enter your name and a valid phone number so the food sharer can coordinate pickup.')
+      return
+    }
+
+    setReservationBusy(true)
     try {
       const { error } = await supabase.rpc('reserve_food_listing', {
-        p_listing_id: id,
+        p_listing_id: reservationTarget.id,
+        p_receiver_name: receiverName,
+        p_receiver_phone: receiverPhone,
+        p_receiver_email: receiverEmail || null,
       })
       if (error) throw error
     } catch (error) {
       if (errorText(error).includes('listing_unavailable')) {
-        setListings((current) =>
-          current.map((item) =>
-            item.id === id ? { ...item, reserved: true } : item,
-          ),
-        )
-        setNotice('This food was just reserved by someone else.')
+        await refreshListings()
+        setReservationTarget(null)
+        setNotice('This pickup is no longer available.')
       } else {
         setNotice(`Could not reserve this food: ${errorText(error)}`)
       }
       return
+    } finally {
+      setReservationBusy(false)
     }
 
     setListings((current) =>
       current.map((item) =>
-        item.id === id ? { ...item, reserved: true } : item,
+        item.id === reservationTarget.id
+          ? { ...item, reserved: true, reservationStatus: 'pending' }
+          : item,
       ),
     )
-    setNotice(`${listing.title} is reserved for you. Coordinate pickup with ${listing.business}.`)
+    const reservedTitle = reservationTarget.title
+    setReservationTarget(null)
+    setNotice(`${reservedTitle} request sent. The food sharer must accept before pickup is confirmed.`)
   }
 
   async function addDonation(event) {
@@ -374,6 +409,7 @@ function App() {
               <span className="account-email" title={user.email}>
                 {user.user_metadata?.full_name || user.email}
               </span>
+              <Link className="button button-text header-signin" to="/dashboard">Dashboard</Link>
               <button className="button button-text header-signin" onClick={handleSignOut}>
                 Sign out
               </button>
@@ -510,7 +546,11 @@ function App() {
                       onClick={() => reserveFood(listing.id)}
                       disabled={listing.reserved}
                     >
-                      {listing.reserved ? 'Reserved' : 'I’ll take it'}
+                      {listing.reservationStatus === 'pending'
+                        ? 'Pending approval'
+                        : listing.reserved
+                          ? 'Reserved'
+                          : 'I’ll take it'}
                     </button>
                   </div>
                 </div>
@@ -536,7 +576,7 @@ function App() {
           </div>
           <div className="steps">
             <article><span className="step-number">01</span><div className="step-icon">⌕</div><h3>Find a little good</h3><p>Browse fresh, free food from people and places near you.</p></article>
-            <article><span className="step-number">02</span><div className="step-icon">♡</div><h3>Save your portion</h3><p>Reserve what you need, then arrange a simple pickup.</p></article>
+            <article><span className="step-number">02</span><div className="step-icon">♡</div><h3>Request a portion</h3><p>The food sharer confirms your pickup before it is reserved.</p></article>
             <article><span className="step-number">03</span><div className="step-icon">✳</div><h3>Pass it on</h3><p>Share extra food and help make your community stronger.</p></article>
           </div>
         </section>
@@ -586,6 +626,48 @@ function App() {
               <label>Pickup date and time<input name="pickup" type="datetime-local" required /></label>
               <button className="button button-primary submit-button" type="submit">Post food listing <ArrowIcon /></button>
               <p className="form-note">Only list food that’s safe, fresh, and ready to be enjoyed.</p>
+            </form>
+          </section>
+        </div>
+      )}
+
+      {reservationTarget && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeReservationModal()
+          }}
+        >
+          <section className="donation-modal reservation-modal" role="dialog" aria-modal="true" aria-labelledby="reservation-title">
+            <button className="modal-close" onClick={closeReservationModal} aria-label="Close form" disabled={reservationBusy}>×</button>
+            <div className="eyebrow">ARRANGE YOUR PICKUP</div>
+            <h2 id="reservation-title">Reserve {reservationTarget.title}.</h2>
+            <p className="modal-intro">
+              Share your contact details with {reservationTarget.business}. They must accept your request before pickup is confirmed.
+            </p>
+            <form onSubmit={confirmReservation}>
+              <label>
+                Your name
+                <input
+                  name="receiverName"
+                  autoComplete="name"
+                  defaultValue={user?.user_metadata?.full_name ?? ''}
+                  required
+                  maxLength="80"
+                />
+              </label>
+              <label>
+                Phone number
+                <input name="receiverPhone" type="tel" autoComplete="tel" placeholder="+91 98765 43210" required maxLength="20" />
+              </label>
+              <label>
+                Email <span className="optional-label">(optional)</span>
+                <input name="receiverEmail" type="email" autoComplete="email" defaultValue={user?.email ?? ''} maxLength="254" />
+              </label>
+              <button className="button button-primary submit-button" type="submit" disabled={reservationBusy}>
+                {reservationBusy ? 'Reserving…' : 'Confirm reservation'} {!reservationBusy && <ArrowIcon />}
+              </button>
+              <p className="form-note">Your details are shared only with the food sharer for review and pickup coordination.</p>
             </form>
           </section>
         </div>

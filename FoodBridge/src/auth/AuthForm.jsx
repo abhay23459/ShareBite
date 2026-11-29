@@ -23,7 +23,7 @@ export default function AuthForm({ mode, next, onSuccess }) {
   const { clearRecovery } = useAuth()
   const isPasswordForm = mode === 'sign-in' || mode === 'sign-up' || mode === 'reset-password'
   const showEmail = mode !== 'reset-password'
-  const nextQuery = next === 'share' ? '?next=share' : ''
+  const nextQuery = next ? `?next=${next}` : ''
 
   async function handleSubmit(event) {
     event.preventDefault()

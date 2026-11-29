@@ -19,13 +19,23 @@ export default function AuthPage({ mode }) {
   const navigate = useNavigate()
   const { authLoading, isConfigured, recoveryPending, sessionError, user } = useAuth()
   const [searchParams] = useSearchParams()
-  const next = searchParams.get('next') === 'share' ? 'share' : ''
+  const next = ['share', 'dashboard', 'verify-organization', 'admin-review'].includes(searchParams.get('next'))
+    ? searchParams.get('next')
+    : ''
 
   useEffect(() => {
     if (!authLoading && user && mode !== 'reset-password') {
-      navigate('/', { replace: true })
+      const destination =
+        next === 'dashboard'
+          ? '/dashboard'
+          : next === 'verify-organization'
+            ? '/verify-organization'
+            : next === 'admin-review'
+              ? '/admin/ngo-verifications'
+            : '/'
+      navigate(destination, { replace: true })
     }
-  }, [authLoading, mode, navigate, user])
+  }, [authLoading, mode, navigate, next, user])
 
   function handleSuccess(message) {
     const destination =
@@ -33,7 +43,13 @@ export default function AuthPage({ mode }) {
         ? '/login'
         : searchParams.get('next') === 'share'
           ? '/?intent=share'
-          : '/'
+          : searchParams.get('next') === 'dashboard'
+            ? '/dashboard'
+            : searchParams.get('next') === 'verify-organization'
+              ? '/verify-organization'
+              : searchParams.get('next') === 'admin-review'
+                ? '/admin/ngo-verifications'
+                : '/'
     navigate(destination, {
       replace: true,
       state: { authNotice: message },
