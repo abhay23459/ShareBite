@@ -731,6 +731,28 @@ main,
   flex: 0 0 auto;
 }
 
+.card-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin-top: 8px;
+  font-size: 9px;
+}
+
+.card-contact a {
+  color: #55704f;
+  text-decoration: none;
+}
+
+.card-contact > span {
+  flex-basis: 100%;
+  color: #89907e;
+}
+
+.card-contact a:hover {
+  text-decoration: underline;
+}
+
 .card-footer {
   display: flex;
   align-items: center;
@@ -1176,6 +1198,12 @@ main,
 .form-row {
   display: flex;
   gap: 12px;
+}
+
+.optional-label {
+  display: inline;
+  color: #9a9d92;
+  font-weight: 400;
 }
 
 .submit-button {

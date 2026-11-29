@@ -79,7 +79,7 @@ const listingImages = {
     'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85',
 }
 const listingColumns =
-  'id,title,business,location,servings,pickup_at,category,status,created_at'
+  'id,title,business,location,servings,pickup_at,category,status,created_at,contact_name,contact_phone,contact_email'
 
 function mapFoodListing(row) {
   const pickupDate = new Date(row.pickup_at)
@@ -97,6 +97,9 @@ function mapFoodListing(row) {
     servings: row.servings,
     time: pickupLabel,
     category: row.category,
+    contactName: row.contact_name,
+    contactPhone: row.contact_phone,
+    contactEmail: row.contact_email,
     image: listingImages[row.category] ?? listingImages['Ready meals'],
     imageAlt: `${row.category} food available to share`,
     reserved: row.status === 'reserved',
@@ -104,7 +107,15 @@ function mapFoodListing(row) {
 }
 
 function errorText(error) {
-  return error instanceof Error ? error.message : 'Please try again.'
+  if (typeof error === 'string') return error
+  if (error instanceof Error && error.message) return error.message
+  if (error && typeof error === 'object') {
+    const details = ['message', 'details', 'hint', 'code']
+      .map((key) => error[key])
+      .filter((value) => typeof value === 'string' && value.trim())
+    if (details.length) return [...new Set(details)].join(' · ')
+  }
+  return 'An unexpected error occurred while contacting Supabase.'
 }
 
 function PinIcon() {
@@ -167,7 +178,7 @@ function App() {
       .then(({ data, error }) => {
         if (!active) return
         if (error) {
-          setListingsError(`Could not load food listings: ${error.message}`)
+          setListingsError(`Could not load food listings: ${errorText(error)}`)
         } else {
           setListings((data ?? []).map(mapFoodListing))
         }
@@ -286,17 +297,23 @@ function App() {
     const servings = Number(formData.get('servings'))
     const pickup = field('pickup')
     const foodCategory = field('category')
+    const contactName = field('contactName')
+    const contactPhone = field('contactPhone')
+    const contactEmail = field('contactEmail')
     const pickupAt = new Date(pickup)
 
     if (
       !title ||
       !business ||
       !location ||
+      !contactName ||
+      !contactPhone ||
       !Number.isInteger(servings) ||
       servings < 1 ||
       !pickup ||
       Number.isNaN(pickupAt.getTime()) ||
-      pickupAt <= new Date()
+      pickupAt <= new Date() ||
+      !/^[+\d][\d\s()-]{6,19}$/.test(contactPhone)
     ) {
       setNotice('Add valid listing details and choose a future pickup time.')
       return
@@ -312,6 +329,9 @@ function App() {
           servings,
           pickup_at: pickupAt.toISOString(),
           category: foodCategory,
+          contact_name: contactName,
+          contact_phone: contactPhone,
+          contact_email: contactEmail || null,
           owner_id: user.id,
         })
         .select(listingColumns)
@@ -476,6 +496,13 @@ function App() {
                   <div className="card-business">{listing.business}</div>
                   <h3>{listing.title}</h3>
                   <div className="card-meta"><span><PinIcon />{listing.location}</span><span>{listing.servings} portions</span></div>
+                  {(listing.contactName || listing.contactPhone || listing.contactEmail) && (
+                    <div className="card-contact" aria-label="Contact details">
+                      {listing.contactName && <span>Contact: {listing.contactName}</span>}
+                      {listing.contactPhone && <a href={`tel:${listing.contactPhone.replace(/[^\d+]/g, '')}`}>{listing.contactPhone}</a>}
+                      {listing.contactEmail && <a href={`mailto:${listing.contactEmail}`}>{listing.contactEmail}</a>}
+                    </div>
+                  )}
                   <div className="card-footer">
                     <span className="pickup-time"><span className="time-dot" />{listing.time}</span>
                     <button
@@ -551,6 +578,11 @@ function App() {
                 <label>Pickup area<input name="location" placeholder="Neighborhood" required maxLength="60" /></label>
                 <label>Portions<input name="servings" type="number" min="1" max="500" placeholder="e.g. 8" required /></label>
               </div>
+              <div className="form-row">
+                <label>Contact name<input name="contactName" placeholder="Name for pickup" required maxLength="60" /></label>
+                <label>Phone number<input name="contactPhone" type="tel" placeholder="+91 98765 43210" required maxLength="20" /></label>
+              </div>
+              <label>Contact email <span className="optional-label">(optional)</span><input name="contactEmail" type="email" placeholder="you@example.com" maxLength="100" /></label>
               <label>Pickup date and time<input name="pickup" type="datetime-local" required /></label>
               <button className="button button-primary submit-button" type="submit">Post food listing <ArrowIcon /></button>
               <p className="form-note">Only list food that’s safe, fresh, and ready to be enjoyed.</p>

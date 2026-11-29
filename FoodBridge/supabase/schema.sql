@@ -7,9 +7,27 @@ create table if not exists public.food_listings (
   servings integer not null check (servings between 1 and 500),
   pickup_at timestamptz not null,
   category text not null check (category in ('Ready meals', 'Bakery', 'Produce')),
+  contact_name text not null default 'ShareBite member',
+  contact_phone text not null default '',
+  contact_email text,
   status text not null default 'available' check (status in ('available', 'reserved')),
   created_at timestamptz not null default now()
 );
+
+alter table public.food_listings
+  add column if not exists contact_name text,
+  add column if not exists contact_phone text,
+  add column if not exists contact_email text;
+
+update public.food_listings
+set contact_name = coalesce(nullif(btrim(contact_name), ''), 'ShareBite member'),
+    contact_phone = coalesce(contact_phone, '');
+
+alter table public.food_listings
+  alter column contact_name set default 'ShareBite member',
+  alter column contact_name set not null,
+  alter column contact_phone set default '',
+  alter column contact_phone set not null;
 
 create index if not exists food_listings_created_at_idx
   on public.food_listings (created_at desc);
@@ -54,9 +72,9 @@ create policy "Reservation participants can view reservations"
   using (reserver_id = (select auth.uid()));
 
 revoke all on public.food_listings from anon, authenticated;
-grant select (id, title, business, location, servings, pickup_at, category, status, created_at)
+grant select (id, title, business, location, servings, pickup_at, category, status, created_at, contact_name, contact_phone, contact_email)
   on public.food_listings to anon, authenticated;
-grant insert (owner_id, title, business, location, servings, pickup_at, category)
+grant insert (owner_id, title, business, location, servings, pickup_at, category, contact_name, contact_phone, contact_email)
   on public.food_listings to authenticated;
 grant delete on public.food_listings to authenticated;
 revoke all on public.food_reservations from anon, authenticated;
